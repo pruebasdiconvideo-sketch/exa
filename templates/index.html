@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PrestaFácil - Solicitud de préstamo</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 32rem; margin: 2rem auto;
+           padding: 0 1rem; color: #111; background: #fff; }
+    input, button { font-size: 1.1rem; padding: .7rem; margin-top: .5rem; }
+    button { background: #0b3d91; color: #fff; border: 0; cursor: pointer; }
+    :focus-visible { outline: 3px solid #b35900; outline-offset: 2px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Solicitud de préstamo</h1>
+    <form id="formulario" novalidate>
+      <label for="monto">Monto en soles (de 5000 a 100000)</label><br>
+      <input id="monto" name="monto" type="text" inputmode="decimal">
+      <button type="submit">Validar monto</button>
+    </form>
+    <p id="resultado" role="status" aria-live="polite"></p>
+  </main>
+  <script>
+    document.getElementById("formulario").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const texto = document.getElementById("monto").value.trim();
+      const monto = texto === "" ? null : Number(texto);
+      const salida = document.getElementById("resultado");
+      try {
+        const respuesta = await fetch("/api/prestamos/validar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ monto: monto })
+        });
+        const datos = await respuesta.json();
+        salida.textContent = (datos.valido ? "Correcto: " : "Error: ") + datos.mensaje;
+      } catch (error) {
+        salida.textContent = "Error: no se pudo conectar. Intente nuevamente.";
+      }
+    });
+  </script>
+</body>
+</html>
